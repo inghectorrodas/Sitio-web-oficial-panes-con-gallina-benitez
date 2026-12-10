@@ -96,18 +96,24 @@ export default function App() {
 
   const handleOpenCart = useCallback(() => {
     setCartModalOpen(true);
-    if (typeof window !== 'undefined' && window.location.pathname !== '/carrito') {
-      window.history.pushState({ cart: true, tab: activeTab }, '', '/carrito');
-      trackVirtualPageView('/carrito', 'Carrito de la compra - Panes con Gallina Benítez');
+    if (typeof window !== 'undefined') {
+      const currentClean = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+      if (currentClean !== '/carrito') {
+        window.history.pushState({ cart: true, tab: activeTab }, '', '/carrito');
+        trackVirtualPageView('/carrito', 'Carrito de la compra - Panes con Gallina Benítez');
+      }
     }
   }, [activeTab]);
 
   const handleCloseCart = useCallback(() => {
     setCartModalOpen(false);
     const fallbackPath = TAB_TO_PATH[activeTab] || '/';
-    if (typeof window !== 'undefined' && window.location.pathname === '/carrito') {
-      window.history.pushState({ tab: activeTab }, '', fallbackPath);
-      trackVirtualPageView(fallbackPath, `Panes con Gallina Benítez - ${activeTab}`);
+    if (typeof window !== 'undefined') {
+      const currentClean = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+      if (currentClean === '/carrito' || currentClean === '/pedido') {
+        window.history.pushState({ tab: activeTab }, '', fallbackPath);
+        trackVirtualPageView(fallbackPath, `Panes con Gallina Benítez - ${activeTab}`);
+      }
     }
   }, [activeTab]);
 
