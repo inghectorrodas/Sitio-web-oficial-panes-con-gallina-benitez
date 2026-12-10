@@ -18,8 +18,8 @@ import {
 import { MENU_ITEMS, RESTAURANT_INFO } from '../data/restaurantData';
 import { MenuItem } from '../types';
 import { getImage } from '../utils/imageStore';
-import { TestimonialsSection } from './TestimonialsSection';
 import { LiveSocialFeed } from './LiveSocialFeed';
+import logoImg from '../assets/logo.png';
 
 interface BentoGridHomeProps {
   onSelectTab: (tab: string) => void;
@@ -79,10 +79,15 @@ export const BentoGridHome: React.FC<BentoGridHomeProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 lg:gap-6">
         
         {/* BRAND HEADER TILE (col-span-8) */}
-        <div className="md:col-span-8 bg-zinc-900 border-2 border-orange-600 rounded-3xl p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden group">
+        <div className="md:col-span-8 bg-zinc-900 border-2 border-orange-600 rounded-3xl p-6 sm:p-8 flex flex-col justify-center relative overflow-hidden group">
           <div className="absolute top-0 right-0 w-64 h-64 bg-orange-600/10 rounded-full blur-3xl pointer-events-none group-hover:bg-orange-600/20 transition-all"></div>
 
-          <div className="my-6 z-10 flex flex-col md:flex-row md:items-center gap-6">
+          <div className="my-2 sm:my-4 z-10 flex flex-col items-center text-center md:items-start md:text-left gap-4">
+            <img
+              src={logoImg}
+              alt="Logo Panes con Gallina Benítez"
+              className="w-52 sm:w-64 h-auto object-contain drop-shadow-[0_8px_20px_rgba(249,115,22,0.25)]"
+            />
             <div>
               <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tighter uppercase leading-none">
                 <span className="text-orange-500 block">Panes con Gallina</span>
@@ -93,8 +98,6 @@ export const BentoGridHome: React.FC<BentoGridHomeProps> = ({
               </p>
             </div>
           </div>
-
-
         </div>
 
         {/* QUICK STATUS / EST TILE (col-span-4) */}
@@ -321,9 +324,6 @@ export const BentoGridHome: React.FC<BentoGridHomeProps> = ({
         </div>
 
       </div>
-
-      {/* Customer Testimonials Section */}
-      <TestimonialsSection />
     </div>
   );
 };

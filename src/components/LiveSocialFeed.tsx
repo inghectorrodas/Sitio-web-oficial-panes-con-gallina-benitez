@@ -11,6 +11,17 @@ interface LiveSocialFeedProps {
 
 export const LiveSocialFeed: React.FC<LiveSocialFeedProps> = ({ compact = false }) => {
   const [embedKey, setEmbedKey] = useState<number>(0);
+  const [fbWidth, setFbWidth] = useState<number>(() =>
+    typeof window !== 'undefined' && window.innerWidth < 540 ? 320 : 500
+  );
+
+  useEffect(() => {
+    const updateWidth = () => {
+      setFbWidth(window.innerWidth < 540 ? 320 : 500);
+    };
+    window.addEventListener('resize', updateWidth);
+    return () => window.removeEventListener('resize', updateWidth);
+  }, []);
 
   // Only load Tagembed if an active widget ID is configured via environment variable
   const activeTagembedId = (import.meta.env.VITE_TAGEMBED_WIDGET_ID as string | undefined)?.trim();
@@ -34,10 +45,14 @@ export const LiveSocialFeed: React.FC<LiveSocialFeedProps> = ({ compact = false 
     };
   }, [activeTagembedId, embedKey]);
 
-  const embedHeight = compact ? 480 : 560;
+  const embedHeight = compact ? 460 : 540;
+  const normalizedFacebookUrl = RESTAURANT_INFO.facebookUrl.replace(
+    'https://facebook.com/',
+    'https://www.facebook.com/'
+  );
   const facebookPageEmbedUrl = `https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(
-    RESTAURANT_INFO.facebookUrl
-  )}&tabs=timeline&width=500&height=${embedHeight}&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=true`;
+    normalizedFacebookUrl
+  )}&tabs=timeline&width=${fbWidth}&height=${embedHeight}&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=true`;
 
   if (activeTagembedId) {
     return (
@@ -57,7 +72,7 @@ export const LiveSocialFeed: React.FC<LiveSocialFeedProps> = ({ compact = false 
               <RefreshCw className="w-3.5 h-3.5" />
             </button>
             <a
-              href={RESTAURANT_INFO.facebookUrl}
+              href={normalizedFacebookUrl}
               target="_blank"
               rel="noreferrer"
               className="px-3 py-1.5 bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/30 text-blue-400 font-bold text-[11px] rounded-xl transition-all flex items-center gap-1.5"
@@ -131,7 +146,7 @@ export const LiveSocialFeed: React.FC<LiveSocialFeedProps> = ({ compact = false 
               <RefreshCw className="w-3.5 h-3.5" />
             </button>
             <a
-              href={RESTAURANT_INFO.facebookUrl}
+              href={normalizedFacebookUrl}
               target="_blank"
               rel="noreferrer"
               className="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white font-bold text-[11px] rounded-xl transition-all flex items-center gap-1.5"
@@ -142,12 +157,12 @@ export const LiveSocialFeed: React.FC<LiveSocialFeedProps> = ({ compact = false 
           </div>
         </div>
 
-        <div className="flex-1 flex justify-center bg-zinc-900/50 rounded-xl p-2 border border-zinc-800/80 overflow-hidden">
+        <div className="flex-1 flex flex-col items-center justify-center bg-zinc-900/50 rounded-xl p-2 border border-zinc-800/80 overflow-hidden gap-3">
           <iframe
-            key={embedKey}
+            key={`${embedKey}-${fbWidth}`}
             title="Publicaciones en vivo de Facebook Panes con Gallina Benítez"
             src={facebookPageEmbedUrl}
-            width="500"
+            width={fbWidth}
             height={embedHeight}
             style={{ border: 'none', overflow: 'hidden', maxWidth: '100%' }}
             scrolling="no"
@@ -156,6 +171,16 @@ export const LiveSocialFeed: React.FC<LiveSocialFeedProps> = ({ compact = false 
             allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
             className="rounded-lg bg-white"
           />
+          <a
+            href={normalizedFacebookUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="w-full py-2.5 rounded-xl bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/30 text-blue-400 font-black text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2"
+          >
+            <Facebook className="w-4 h-4" />
+            <span>Ver Muro Completo en Facebook</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
         </div>
       </div>
 
