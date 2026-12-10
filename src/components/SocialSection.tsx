@@ -1,107 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import {
   Facebook,
   Instagram,
-  Heart,
-  MessageCircle,
-  Share2,
-  Send,
-  ThumbsUp,
-  Globe,
-  CheckCircle2,
   ExternalLink,
   Sparkles,
-  Bookmark,
-  MoreHorizontal,
-  Flame,
   Radio
 } from 'lucide-react';
-import { INITIAL_SOCIAL_POSTS, RESTAURANT_INFO } from '../data/restaurantData';
-import { SocialPost, PostComment } from '../types';
-import { getImage } from '../utils/imageStore';
-import pan1Img from '../assets/pan1.jpg';
-import pan2Img from '../assets/pan2.jpg';
-import mamaImg from '../assets/mama.png';
-import abuelaImg from '../assets/abuela.jpg';
+import { RESTAURANT_INFO } from '../data/restaurantData';
+import { LiveSocialFeed } from './LiveSocialFeed';
 
 export const SocialSection: React.FC = () => {
-  const [activeFilter, setActiveFilter] = useState<'all' | 'widget' | 'facebook' | 'instagram'>('all');
-  const [posts, setPosts] = useState<SocialPost[]>(INITIAL_SOCIAL_POSTS);
-  const [newCommentText, setNewCommentText] = useState<{ [postId: string]: string }>({});
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-
-  useEffect(() => {
-    // Load Tagembed Widget script
-    const script = document.createElement('script');
-    script.src = 'https://widget.tagembed.com/embed.min.js';
-    script.type = 'text/javascript';
-    script.async = true;
-    document.body.appendChild(script);
-
-    return () => {
-      if (document.body.contains(script)) {
-        document.body.removeChild(script);
-      }
-    };
-  }, []);
-
-  const handleToggleLike = (postId: string) => {
-    setPosts((prevPosts) =>
-      prevPosts.map((post) => {
-        if (post.id === postId) {
-          const isLiked = !post.isLiked;
-          return {
-            ...post,
-            isLiked,
-            likes: isLiked ? post.likes + 1 : post.likes - 1,
-          };
-        }
-        return post;
-      })
-    );
-  };
-
-  const handleAddComment = (postId: string, e: React.FormEvent) => {
-    e.preventDefault();
-    const comment = newCommentText[postId]?.trim();
-    if (!comment) return;
-
-    const newCommentObj: PostComment = {
-      id: 'comment-' + Date.now(),
-      author: 'Cliente de Usulután',
-      text: comment,
-      timeAgo: 'Justo ahora',
-    };
-
-    setPosts((prevPosts) =>
-      prevPosts.map((post) => {
-        if (post.id === postId) {
-          return {
-            ...post,
-            comments: post.comments + 1,
-            commentsList: [...(post.commentsList || []), newCommentObj],
-          };
-        }
-        return post;
-      })
-    );
-
-    setNewCommentText((prev) => ({ ...prev, [postId]: '' }));
-  };
-
-  const handleShare = (postId: string) => {
-    const shareUrl = window.location.href;
-    navigator.clipboard.writeText(shareUrl);
-    setCopiedId(postId);
-    setTimeout(() => setCopiedId(null), 2500);
-  };
-
-  const filteredPosts = posts.filter((post) => {
-    if (activeFilter === 'facebook') return post.platform === 'facebook';
-    if (activeFilter === 'instagram') return post.platform === 'instagram';
-    return true;
-  });
-
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
       {/* Header Banner */}
@@ -148,26 +56,21 @@ export const SocialSection: React.FC = () => {
         </div>
       </div>
 
-      {/* Tagembed Widget Full Width Block */}
+      {/* Live Social Feed Widget */}
       <div className="bg-zinc-900 border border-amber-500/30 rounded-3xl p-6 space-y-4 shadow-xl">
         <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
           <div className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-amber-400" />
             <h2 className="text-lg font-black text-white uppercase tracking-tight">
-              Feed En Vivo Integrado (Tagembed Widget #331019)
+              Publicaciones en Tiempo Real (Facebook & Instagram)
             </h2>
           </div>
           <span className="text-xs font-bold px-3 py-1 bg-amber-500/10 text-amber-400 rounded-full border border-amber-500/20">
-            Live Stream
+            En Vivo
           </span>
         </div>
 
-        <div
-          className="tagembed-widget rounded-2xl overflow-hidden border border-zinc-800 bg-black min-h-[500px]"
-          style={{ width: '100%', height: '100%', minHeight: '500px', overflow: 'auto' }}
-          data-widget-id="331019"
-          data-website="1"
-        ></div>
+        <LiveSocialFeed />
       </div>
 
       {/* Bottom Community CTA */}
